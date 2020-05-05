@@ -449,6 +449,7 @@ namespace pdfpc {
             POINTER,
             SPOTLIGHT,
             PEN,
+			MARKER,
             ERASER;
 
             public static AnnotationMode parse(string? mode_str) {
@@ -465,6 +466,8 @@ namespace pdfpc {
                         return SPOTLIGHT;
                     case "pen":
                         return PEN;
+				    case "marker":
+                        return MARKER;
                     case "eraser":
                         return ERASER;
                     default:
@@ -589,8 +592,16 @@ namespace pdfpc {
             return annotation_mode == AnnotationMode.PEN;
         }
 
+		public bool is_marker_active() {
+            return annotation_mode == AnnotationMode.MARKER;
+        }
+
+        public bool is_drawing_active() {
+            return is_pen_active() || is_marker_active();
+        }
+
         public bool in_drawing_mode() {
-            return is_eraser_active() || is_pen_active();
+            return is_eraser_active() || is_pen_active() || is_marker_active();
         }
 
         public bool in_pointing_mode() {
@@ -713,7 +724,12 @@ namespace pdfpc {
 
                 case AnnotationMode.PEN:
                     pen_drawing_present = true;
-                    current_pen_drawing_tool = pen_drawing.pen;
+					current_pen_drawing_tool = pen_drawing.pen;
+                break;
+
+			    case AnnotationMode.MARKER:
+                    pen_drawing_present = true;
+					current_pen_drawing_tool = pen_drawing.marker;
                 break;
 
                 case AnnotationMode.ERASER:
@@ -752,6 +768,10 @@ namespace pdfpc {
 
         public void set_pen_mode() {
             this.set_mode(AnnotationMode.PEN);
+        }
+
+		public void set_marker_mode() {
+            this.set_mode(AnnotationMode.MARKER);
         }
 
         public void set_eraser_mode() {
@@ -942,7 +962,9 @@ namespace pdfpc {
                 if (source_type == Gdk.InputSource.ERASER) {
                     this.set_mode(AnnotationMode.ERASER);
                 } else if (source_type == Gdk.InputSource.PEN) {
-                    this.set_mode(AnnotationMode.PEN);
+                    if (!this.is_drawing_active()) {
+                        this.set_mode(AnnotationMode.PEN);
+                    }
                 }
             }
 
@@ -1933,6 +1955,7 @@ namespace pdfpc {
                 break;
 
                 case AnnotationMode.PEN:
+			    case AnnotationMode.MARKER:
                 case AnnotationMode.ERASER:
                     this.increase_pen_size();
                 break;
@@ -1955,7 +1978,8 @@ namespace pdfpc {
 
                 case AnnotationMode.PEN:
                 case AnnotationMode.ERASER:
-                    this.decrease_pen_size();
+			    case AnnotationMode.MARKER:
+                this.decrease_pen_size();
                 break;
             }
         }

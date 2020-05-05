@@ -349,6 +349,7 @@ namespace pdfpc.Window {
                     (double) a.height / base_height
                 );
                 context.set_source_surface(drawing_surface, 0, 0);
+                context.set_operator(Cairo.Operator.MULTIPLY);
                 context.paint();
                 context.set_matrix(old_xform);
 

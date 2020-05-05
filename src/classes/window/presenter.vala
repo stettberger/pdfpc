@@ -149,6 +149,11 @@ namespace pdfpc.Window {
          */
         protected Gtk.Image pen_icon;
 
+		/**
+         * Indication that the marker tool is selected
+         */
+        protected Gtk.Image marker_icon;
+
         /**
          * Indication that the eraser tool is selected
          */
@@ -447,6 +452,7 @@ namespace pdfpc.Window {
 
             this.highlight_icon = this.load_icon("highlight.svg", icon_height);
             this.pen_icon = this.load_icon("pen.svg", icon_height);
+            this.marker_icon = this.load_icon("marker.svg", icon_height);
             this.eraser_icon = this.load_icon("eraser.svg", icon_height);
             this.spotlight_icon = this.load_icon("spotlight.svg", icon_height);
 
@@ -459,6 +465,7 @@ namespace pdfpc.Window {
             this.status.pack_start(this.locked_icon, false, false);
             this.status.pack_start(this.highlight_icon, false, false);
             this.status.pack_start(this.pen_icon, false, false);
+            this.status.pack_start(this.marker_icon, false, false);
             this.status.pack_start(this.eraser_icon, false, false);
             this.status.pack_start(this.spotlight_icon, false, false);
         }
@@ -502,10 +509,16 @@ namespace pdfpc.Window {
             } else {
                 this.pen_icon.hide();
             }
+
             if (this.controller.is_spotlight_active()) {
                 this.spotlight_icon.show();
             } else {
                 this.spotlight_icon.hide();
+
+            if (this.controller.is_marker_active()) {
+                this.marker_icon.show();
+            } else {
+                this.marker_icon.hide();
             }
         }
 

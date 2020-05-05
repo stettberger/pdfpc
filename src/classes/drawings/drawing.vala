@@ -31,6 +31,8 @@ namespace pdfpc.Drawings {
         public double pressure {get; set;}
 
         public bool is_eraser {get; set;}
+		public bool is_marker {get; set;}
+
 
         public Gdk.RGBA get_rgba() {
             Gdk.RGBA result = Gdk.RGBA();
@@ -61,6 +63,9 @@ namespace pdfpc.Drawings {
         public void add_line(Cairo.Context context, double x1, double y1, double x2, double y2) {
             if (this.is_eraser) {
                 context.set_operator(Cairo.Operator.CLEAR);
+			} else if (this.is_marker) {
+			 	context.set_operator(Cairo.Operator.DEST_OVER);
+			 	context.set_source_rgba(this.red, this.green, this.blue, this.alpha);
             } else {
                 context.set_operator(Cairo.Operator.OVER);
                 context.set_source_rgba(this.red, this.green, this.blue, this.alpha);
@@ -86,6 +91,7 @@ namespace pdfpc.Drawings {
         private Cairo.Context context { get; protected set; }
 
         public DrawingTool pen {get; protected set;}
+		public DrawingTool marker {get; protected set;}
         public DrawingTool eraser {get; protected set;}
 
         private int current_slide {get; set;}
@@ -107,10 +113,19 @@ namespace pdfpc.Drawings {
 
             this.pen = new DrawingTool();
             this.pen.width = this.width / 640.0;
+			
             this.eraser = new DrawingTool();
             this.eraser.is_eraser = true;
             this.eraser.red = this.eraser.blue = this.eraser.green = 0;
             this.eraser.width = this.width / 64.0;
+
+			this.marker = new DrawingTool();
+			this.marker.is_marker = true;
+            this.marker.red = 255;
+			this.marker.blue = 0;
+			this.marker.green = 255;
+			this.marker.alpha = 0.5;
+            this.marker.width = this.width / 32.0;
 
             this.current_slide == -1;
 

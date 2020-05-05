@@ -9,6 +9,7 @@ install(FILES
     empty.svg
     highlight.svg
     pen.svg
+    marker.svg
     eraser.svg
     move.svg
     settings.svg
