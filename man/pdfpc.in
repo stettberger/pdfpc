@@ -43,6 +43,9 @@ presentation.
 .BI "\-e, \-\-end\-time"=T
 End time of the presentation. (Format: HH:MM (24h))
 .TP
+.BI "\-f, \-\-note\-format"=FORMAT
+Enforce format of notes (plain or markdown. Default: markdown)
+.TP
 .BI "\-g, \-\-disable\-auto\-grouping"
 Disable auto detection of overlay groups. (Default: enabled)
 .TP
@@ -50,7 +53,9 @@ Disable auto detection of overlay groups. (Default: enabled)
 Show this help
 .TP
 .BI "\-l, \-\-last\-minutes"=N
-Time in minutes, from which on the timer changes its color. (Default: 5 minutes)
+In the old timer mode (see \fBTimer\fR below), defines
+time in minutes before the end of the talk when the timer changes its color.
+(Default: 5 minutes)
 .TP
 .BI "\-L, \-\-list\-actions"
 List actions supported
@@ -67,16 +72,21 @@ Allow for testing pdfpc without proper installation. Icons, configuration files,
 etc. will be loaded from the source path locations. Mostly intended for
 developers.
 .TP
+.BI "\-p, \-\-rest\-port"
+Port the REST server binds to. (Default: 8088)
+.TP
 .BI "\-P, \-\-page"
 Go to a specific page directly after startup. In case of overlays, the first slide will be displayed.
 .TP
 .BI "\-r, \-\-page\-transition"=TRANSITION
 Set default page transition. The TRANSITION specification is of the form
-type:duration:angle:alignment:direction. See the \fBPage transitions\fR section
-for the list of supported types. \fBduration\fR is in seconds. The three last
-settings are optional (and indeed meaningless for some of the transition types).
-The accepted values for \fBangle\fR are 0/90/180/270; \fBalignment\fR can be
-h[orizontal] of v[ertical] and \fBdirection\fR i[nward] or o[utward].
+type[:duration[:angle[:alignment[:direction]]]]. See the \fBPage transitions\fR
+section for the list of supported types. \fBduration\fR is in seconds and set to
+1 by default. The accepted values for \fBangle\fR are 0/90/180/270;
+\fBalignment\fR can be h[orizontal] of v[ertical] and \fBdirection\fR i[nward]
+or o[utward]. The last three optional settings are meaningless for some of the
+transition types and can be left empty. Examples: "push", "dissolve:1.5",
+"wipe:1:90", "split:1::vertical:outward".
 .TP
 .BI "\-R, \-\-pdfpc\-location"=LOCATION
 Use custom pdfpc file.
@@ -95,12 +105,15 @@ Try loading video subtitle files automatically. For each video media, pdfpc will
 append ".srt" to the media URI and attempt to load a subtitle file (in the SRT
 format) from that location.
 .TP
+.BI "\-V, \-\-enable\-rest\-server"
+Enable REST server for remote control of pdfpc.
+.TP
 .BI "\-W, \-\-wayland\-workaround"
 Enable Wayland-specific workaround. This might fix HiDPI scaling problems.
 .TP
 .BI "\-w, \-\-windowed"=MODE
 Run in the given windowed mode (presenter|presentation|both|none). The default
-mode is "none" (both windows are fullscreen).
+mode is "presenter" (only the presentation window is fullscreen).
 .TP
 .BI "\-X, \-\-external-script"=FILENAME
 Specify a script to be executed with the 'X' (Shift+x) key during the
@@ -148,6 +161,12 @@ Go forward 10 slides
 .TP
 .B Shift + Left cursor key / 3rd mouse button / Mouse wheel up
 Go back 10 slides
+.TP
+.B Shift + n
+Go forward 1 slide irrespectively of its "hidden" attribute
+.TP
+.B Shift + p
+Go backward 1 slide irrespectively of its "hidden" attribute
 .TP
 .B Home
 Go to the first slide
@@ -233,7 +252,11 @@ Pause timer
 Reset timer
 .TP
 .B Ctrl + o
-Toggle the overlay flag for one particular slide (see Overlays
+Toggle the overlay flag for one particular slide (see \fBOverlays\fR
+below)
+.TP
+.B Ctrl + h
+Toggle the hidden attribute for the current slide (see \fBHidden slides\fR
 below)
 .TP
 .B Ctrl + e
@@ -337,25 +360,32 @@ many minutes you are overtime.
 .SS Notes
 
 .PP
-Textual notes can be displayed for each slide.  A few types of PDF annotations
-are understood by pdfpc and will be automatically imported and displayed (only
-their textual content, no formatting attributes are preserved).  The PDF
-annotations can be made using many PDF editors and even viewers.  These "native"
-PDF notes cannot be edited in pdfpc.
+Textual notes can be displayed for each slide.  pdfpc understands the Markdown
+syntax, which allows for rendering anything from plain text to a very rich
+formatting, if so desired.  A few types of PDF annotations are understood by
+pdfpc and will be automatically imported and displayed. The PDF annotations can
+be made using many PDF editors and even viewers;  when using LaTeX, the
+\fBpdfpc\fR package (see below) provides a convenient macro.  These "native" PDF
+notes cannot be edited in pdfpc.
 .PP
-In addition, while in the presentation mode, pressing \[aq]Ctrl + n\[aq] will allow you
-to take notes for the current user slide.  To exit the note editing mode, press
-the Escape key.  Note that while editing a note, the keybindings stop working,
-i.e. you are not able to change slides. These notes are stored in the .pdfpc
-file in a plain text format, easy to edit also from outside the program; see
-the section about the pdfpc format below.  These notes take precedence over the
-native PDF annotations, i.e., if a user-proveded note exists for a given slide,
-any PDF annotations on that page will be silently ignored.
+In addition, while in the presentation mode, pressing \[aq]Ctrl + n\[aq] will
+allow you to take or edit notes for the current slide.  These notes are stored
+in the .pdfpc file. The native PDF annotations take precedence over these notes,
+i.e., if a note exists for a given slide in the .pdfpc file, any PDF annotation
+on that page will silently override it. While editing a note, the normal
+keybindings are disabled, e.g., you are not able to change slides. To exit the
+note editing mode, press the Escape key.
 .PP
-Although mixing the
-two types of notes is possible, for a given presentation one will likely want to
-have either only the "native" notes (produced by the same PDF authoring software
-used for making the slides), or only the "pdfpc" ones.
+Although mixing the two types of notes is possible, for a given presentation one
+will likely want to have either only the "native" notes (produced by the same
+PDF authoring software used for making the slides), or only the "pdfpc" ones.
+Note that if the PDF presentation changes, the notes stored in the
+respective .pdfpc file may get out of sync.
+.PP
+pdfpc also supports old-style beamer notes (see the \-n option), which are
+typeset on a half of the "virtual" slide twice as large as the real one. Note
+that due to a bug in beamer, the auto-grouping feature does not work with such
+presentations.
 
 .SS Overview mode
 
@@ -413,6 +443,16 @@ correctly with this detection, you can supply this information using the \[aq]Ct
 for each slide that is part of an overlay (except the first one!).  The page
 numbering is also adapted.  This information is automatically stored.
 
+.SS Hidden slides
+.PP
+When preparing presentation from an existing set of slides, it is sometimes
+helpful to mark certain slides to be skipped during the talk. The \[aq]Ctrl +
+h\[aq] combination toggles the "hidden" attribute of the current slide, making
+it essentially invisible. It is still possible to navigate to a hidden slide
+either in the \fBOverview\fR mode, using the Goto action (\[aq]g\[aq]), or
+by hitting \[aq]Shift + n\[aq] or \[aq]Shift + p\[aq] to switch to the
+next/previous slide, respectively, ignoring the "hidden" attribute.
+
 .SS End slide
 .PP
 Some people like to have some additional, backup slides after the last
@@ -444,36 +484,17 @@ progress bar.  Switching slides automatically stops playback, and movies
 will be reset after leaving and returning to a slide.
 
 .PP
-Movies may be included in PDF files as "screen annotations".  pdfpc does
-not yet support options that modify the playback of these movies.  In LaTeX,
-such movies may be added to a presentation with the "movie15" or "multimedia"
-package. Note that the poster, autoplay, and repeat options are not yet
-supported. (Also, run ps2pdf with the \-dNOSAFER flag.)
+Movies may be included in PDF files as "screen annotations". In LaTeX, such
+movies may be added to a presentation with the "multimedia" package. Note that
+the autoplay option is not yet supported.
 
 .PP
-As a perhaps simpler option, pdfpc will play back movies linked from a
-hyperlink of type "launch".  A query string may be added to the URL of the
-movie to enable the "autostart", "loop" and "noprogress" properties, if
-necessary.  (E.g., a link to "movie.avi?autostart&loop&noprogress" will add a
-video that starts playing automatically, loops when it reaches the end, and
-does not show the progress bar.)
-
-In LaTeX, such links are created with
-
-.RS
-\\usepackage{hyperref}
-.br
-\\href{run:<movie file>}{<placeholder content>}
-.RE
-
-.PP
-The movie will playback in the area taken by the placeholder content.  Using
-a frame of the movie will ensure the correct aspect ratio.
+pdfpc will also play back movies linked from a hyperlink of type "launch".
 
 .PP
 See
 .URL http://pdfpc.github.io/demo/pdfpc-video-example.zip "our website"
-for a full example.
+for a detailed explanation with examples.
 
 .PP
 See the bugs section for further information.
@@ -486,7 +507,7 @@ screens. It is also possible to increase and decrease the pointer size.
 Additionally, when the pointer is enabled, it is possible to highlight some area
 of the current slide using the drag mouse motion. The area outside the selected
 region will be dimmed. You can zoom in the selected area by pressing 'z'; press
-'Escape' to exit the zoom mode. You can highlight another region while zoomed
+\(aqEscape\(aq to exit the zoom mode. You can highlight another region while zoomed
 in, but there will be no further action on pressing 'z'. Drawing is also
 disabled in this mode.
 
@@ -528,13 +549,14 @@ full setup at the computer in advance.
 
 .SS pdfpc files
 .PP
-Some additional information is stored in a file with the extension
-"pdfpc".  When pdfpc is invoked with a PDF file, it automatically checks for
-and loads the associated .pdfpc file, if it exists.  This means that you
-normally do not have to deal with this kind of files explicitly.
+Notes, user-defined overlays, and some additional information are stored in a
+file with extension "pdfpc".  When pdfpc is invoked with a PDF file, it
+automatically checks for and loads the associated .pdfpc file, if it exists.
+This means that you normally do not have to deal with this kind of files
+explicitly.
 .PP
-Beside internal configuration, the following command-line
-options are stored within the pdfpc file for later usage:
+Beside internal configuration, the following command-line options are saved in
+the pdfpc file for later usage:
 
 .IP \[bu] 2
 duration
@@ -545,30 +567,9 @@ last_minutes
 .IP \[bu] 2
 notes (position)
 .IP \[bu] 2
+page_transition
+.IP \[bu] 2
 start_time
-
-.PP
-There are, however, cases where you may want to edit this file manually.
-The most typical case is if you add or remove some slides after you have
-edited notes or defined overlays.
-It may be quicker to edit the pdfpc file than to re-enter the whole
-information.
-
-.PP
-There is also the possibility of including notes from a different file.
-If pdfpc encounters a [notes_include] section with the .pdfpc file
-it reads the notes
-.B
-only
-from the included file. Changing notes within pdfpc is then forbidden.
-
-.PP
-The files are plain-text files that should be fairly self-explanatory.
-A couple of things to note:
-.IP \[bu] 2
-The slide numbers of the notes refer to user slides
-.IP \[bu] 2
-Slide indexes start at 1
 
 .SS Appearance
 
@@ -606,6 +607,15 @@ the \fBGetNotes\fR method, three properties (\fBNumberOfOverlays\fR,
 \fBNumberOfSlides\fR, \fBUrl\fR) and two signals (\fBOverlayChange\fR and
 \fBSlideChange\fR).
 
+.SS Remote control
+
+.PP
+Pdfpc has a built-in REST server. When enabled (off by default), it allows for
+controlling presentations over network, e.g., using a mobile device as a smart
+controller. (This section will be extended with more details when the REST
+interface sufficiently stabilizes.)
+
+
 .SS LaTeX package
 
 .PP
@@ -624,17 +634,11 @@ $ texdoc pdfpc
 Bugs can be reported at
 .URL https://github.com/pdfpc/pdfpc/issues "our issue tracker" .
 
-.PP
-The LaTeX package "hyperref" produces buggy results when using with
-beamer notes. It is recommended to use the "multimedia" package
-instead.
-
 .SH ACKNOWLEDGEMENTS
 pdfpc was previously developed by
-.URL https://github.com/davvil/pdfpc "davvil" .
-
-pdfpc is a fork of Pdf Presenter Console, available
-.URL https://github.com/jakobwesthoff/Pdf-Presenter-Console "online" .
+.URL https://github.com/davvil/pdfpc "David Vilar" ,
+which in turn was a fork of Jakob Westhoff's PDF Presenter Console
+.URL https://github.com/jakobwesthoff/Pdf-Presenter-Console "" .
 
 .SH SEE ALSO
 .PP
@@ -656,7 +660,9 @@ is a little
 which handles dual screens and beamer notes.
 
 .BR dspdfviewer (1)
-is also specialized for beamer-produced wide PDF with notes.
+is a specialized
+.URL https://github.com/dannyedel/dspdfviewer "Dual-Screen PDF Viewer for latex-beamer"
+for beamer-produced wide PDF with notes on the right.
 
 Many PDF viewers have full-screen presentation modes, but without dual-monitor preview or notes or a timer. These include
 .BR zathura (1),

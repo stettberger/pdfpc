@@ -12,7 +12,7 @@
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation; either version 2 of the License, or
+ * the Free Software Foundation; either version 3 of the License, or
  * (at your option) any later version.
  *
  * This program is distributed in the hope that it will be useful,
@@ -55,9 +55,9 @@ namespace pdfpc {
         public static bool single_screen = false;
 
         /**
-         * Commandline option to run in windowed mode
+         * Type of the windowed mode
          */
-        public static string windowed = "none";
+        public static string windowed = null;
 
         /**
          * Commandline option to enable Wayland specific scaling workarounds
@@ -141,16 +141,14 @@ namespace pdfpc {
         /**
          * Commandline option providing the talk duration, which will be used to
          * display a timer
-         *
-         * Same problem as above with default value
          */
-        public static uint duration = uint.MAX;
+        public static uint duration = 0;
 
         /**
          * Commandline option providing the time from which on the timer should
          * change its color.
          */
-        public static uint last_minutes = 5;
+        public static uint last_minutes = 0;
 
         /**
          * Commandline option providing the size of the current slide in
@@ -223,6 +221,11 @@ namespace pdfpc {
         public static bool list_monitors = false;
 
         /**
+         * Commandline option to choose which format to parse notes in
+         */
+        public static string? notes_format = null;
+
+        /**
          * Position of notes on slides
          */
         public static string? notes_position = null;
@@ -273,9 +276,10 @@ namespace pdfpc {
         public static bool auto_srt = false;
 
         /**
-         * Page which should be displayed after startup
+         * Page number which should be displayed after startup;
+         * "h" stands for human (numerated from 1, not 0)
          */
-        public static int page = 1;
+        public static int page_hnum = 1;
 
         /**
          * Flag if the version string should be printed on startup
@@ -307,7 +311,32 @@ namespace pdfpc {
          * instead of the next slide.
          */
         public static bool final_slide_overlay = false;
+#if REST
+        /**
+         * Run REST server
+         */
+        public static bool enable_rest = false;
 
+        /**
+         * REST server port
+         */
+        public static int rest_port = 0;
+
+        /**
+         * Enable HTTPS protocol for REST
+         */
+        public static bool rest_https = false;
+
+        /**
+         * REST password
+         */
+        public static string? rest_passwd = null;
+
+        /**
+         * REST root path for serving static content
+         */
+        public static string rest_static_root = "www";
+#endif
         public class BindTuple {
             public string type;
             public uint keyCode;

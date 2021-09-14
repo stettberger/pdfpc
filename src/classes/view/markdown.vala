@@ -8,7 +8,7 @@
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation; either version 2 of the License, or
+ * the Free Software Foundation; either version 3 of the License, or
  * (at your option) any later version.
  *
  * This program is distributed in the hope that it will be useful,
@@ -30,9 +30,9 @@ namespace pdfpc.View {
 
             string css_path;
             if (Options.no_install) {
-                css_path = Path.build_filename(Paths.SOURCE_PATH, "rc/notes.css");
+                css_path = Path.build_filename(Paths.SOURCE_PATH, "css/notes.css");
             } else {
-                css_path = Path.build_filename(Paths.ICON_PATH, "notes.css");
+                css_path = Path.build_filename(Paths.SHARE_PATH, "css/notes.css");
             }
 
             try {
@@ -50,7 +50,6 @@ namespace pdfpc.View {
             }
 
             var mdsettings = this.get_settings();
-            mdsettings.enable_plugins = false;
             mdsettings.enable_javascript = false;
         }
 
@@ -61,26 +60,7 @@ namespace pdfpc.View {
         }
 
         public void render(string? text = "", bool plain_text = false) {
-            Markdown.DocumentFlags flags = Markdown.DocumentFlags.NO_EXT;
-
-            string html;
-            if (text != "" && plain_text) {
-                html = "<pre>%s</pre>".printf(text.replace("&", "&amp;")
-                                                  .replace("<", "&lt;")
-                                                  .replace(">", "&gt;"));
-            } else {
-                var md = new Markdown.Document.from_string(text.data, flags);
-                md.compile(flags);
-
-                md.document(out html);
-            }
-
-            // Form a minimal compliant Unicode HTML document
-            const string tmpl =
-                "<!doctype html>\n<html>\n"              +
-                "<head><meta charset='utf-8'></head>\n" +
-                "<body>\n%s\n</body>\n</html>\n";
-            var doc = tmpl.printf(html);
+            var doc = Renderer.MD.render(text, plain_text);
 
             // Actually render it
             this.load_html(doc, null);

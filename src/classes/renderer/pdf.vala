@@ -10,7 +10,7 @@
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation; either version 2 of the License, or
+ * the Free Software Foundation; either version 3 of the License, or
  * (at your option) any later version.
  *
  * This program is distributed in the hope that it will be useful,
@@ -91,7 +91,7 @@ namespace pdfpc {
             Timer timer = new Timer();
 
             // Retrieve the Poppler.Page for the page to render
-            var page = metadata.get_document().get_page(slide_number);
+            var page = metadata.document.get_page(slide_number);
 
             // A lot of Pdfs have transparent backgrounds defined. We render
             // every page before a white background because of this.

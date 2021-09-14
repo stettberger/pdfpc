@@ -7,7 +7,7 @@
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation; either version 2 of the License, or
+ * the Free Software Foundation; either version 3 of the License, or
  * (at your option) any later version.
  *
  * This program is distributed in the hope that it will be useful,
@@ -69,7 +69,7 @@ namespace pdfpc {
             if (this.fps > 0 &&
                 slide_number >= 0 &&
                 slide_number < metadata.get_slide_count()) {
-                var page = metadata.get_document().get_page(slide_number);
+                var page = metadata.document.get_page(slide_number);
 
                 var trans = page.get_transition();
                 // If undefined or is the simple replace transition, assume the
@@ -108,6 +108,8 @@ namespace pdfpc {
                         break;
                     case Poppler.PageTransitionType.UNCOVER:
                         this.transition.type = Poppler.PageTransitionType.COVER;
+                        break;
+                    default:
                         break;
                     }
 

@@ -6,6 +6,7 @@ pkg_check_modules(POPPLER REQUIRED poppler-glib>=0.22)
 pkg_check_modules(GTK REQUIRED gtk+-3.0>=3.22)
 pkg_check_modules(WEBKIT REQUIRED webkit2gtk-4.0)
 pkg_check_modules(MARKDOWN REQUIRED libmarkdown)
+pkg_check_modules(JSON REQUIRED json-glib-1.0)
 list (FIND GTK_STATIC_LIBRARIES "X11" _index)
 if (${_index} GREATER -1)
     set(WITH_X11 1)
@@ -29,7 +30,12 @@ if (MOVIES)
     )
 endif ()
 
-if ("${POPPLER_VERSION}" VERSION_GREATER 0.53 AND "${VALA_VERSION}" VERSION_GREATER 0.36.3)
+if (REST)
+    pkg_check_modules(SOUP REQUIRED libsoup-2.4)
+    pkg_check_modules(QRENCODE REQUIRED libqrencode)
+endif ()
+
+if ("${POPPLER_VERSION}" VERSION_GREATER_EQUAL 0.80 AND "${VALA_VERSION}" VERSION_GREATER 0.48.0)
     set(EXTRA_VALA_OPTIONS ${EXTRA_VALA_OPTIONS} -D NEW_POPPLER)
 endif()
 
@@ -46,6 +52,9 @@ include_directories(
     ${GSTVIDEO_INCLUDE_DIRS}
     ${WEBKIT_INCLUDE_DIRS}
     ${MARKDOWN_INCLUDE_DIRS}
+    ${JSON_INCLUDE_DIRS}
+    ${SOUP_INCLUDE_DIRS}
+    ${QRENCODE_INCLUDE_DIRS}
     ${CMAKE_CURRENT_SOURCE_DIR}
 )
 
@@ -62,6 +71,9 @@ link_directories(
     ${GSTVIDEO_LIBRARY_DIRS}
     ${WEBKIT_LIBRARY_DIRS}
     ${MARKDOWN_LIBRARY_DIRS}
+    ${JSON_LIBRARY_DIRS}
+    ${SOUP_LIBRARY_DIRS}
+    ${QRENCODE_LIBRARY_DIRS}
 )
 
 if(${WITH_X11})
@@ -79,6 +91,12 @@ if (MOVIES)
     set(EXTRA_VALA_OPTIONS ${EXTRA_VALA_OPTIONS} -D MOVIES)
 else ()
     LIST(REMOVE_ITEM VALA_SRC classes/action/movie.vala)
+endif ()
+if (REST)
+    set(EXTRA_VALA_OPTIONS ${EXTRA_VALA_OPTIONS} -D REST)
+else ()
+    LIST(REMOVE_ITEM VALA_SRC classes/rest_server.vala)
+    LIST(REMOVE_ITEM VALA_SRC classes/window/qrcode.vala)
 endif ()
 
 # Check for some compiler flags to suppress excessive Vala-triggered warnings
@@ -106,6 +124,7 @@ vala_precompile(VALA_C
     ${VALA_SRC}
 PACKAGES
     webkit2gtk-4.0
+    json-glib-1.0
     gio-2.0
     gee-0.8
     poppler-glib
@@ -121,6 +140,7 @@ CUSTOM_VAPIS
     ${CMAKE_CURRENT_BINARY_DIR}/paths.vala
     ${CMAKE_CURRENT_SOURCE_DIR}/custom_binding.vapi
     ${CMAKE_CURRENT_SOURCE_DIR}/libmarkdown.vapi
+    ${CMAKE_CURRENT_SOURCE_DIR}/libqrencode.vapi
 )
 
 add_executable(pdfpc
@@ -137,6 +157,8 @@ target_link_libraries(pdfpc
     ${POPPLER_LIBRARIES}
     ${MARKDOWN_LIBRARIES}
     ${WEBKIT_LIBRARIES}
+    ${JSON_LIBRARIES}
+    ${QRENCODE_LIBRARIES}
     ${GTK_LIBRARIES}
     ${GTHREAD_LIBRARIES}
     ${PANGOCAIRO_LIBRARIES}

@@ -11,7 +11,7 @@
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation; either version 2 of the License, or
+ * the Free Software Foundation; either version 3 of the License, or
  * (at your option) any later version.
  *
  * This program is distributed in the hope that it will be useful,
@@ -296,6 +296,23 @@ namespace pdfpc {
                 case "presenter-screen":
                     Options.presenter_screen = fields[2];
                     break;
+#if REST
+                case "rest-https":
+                    Options.rest_https = bool.parse(fields[2]);
+                    break;
+                case "rest-port":
+                    // don't override command-line setting
+                    if (Options.rest_port == 0) {
+                        Options.rest_port = int.parse(fields[2]);
+                    }
+                    break;
+                case "rest-passwd":
+                    Options.rest_passwd = fields[2];
+                    break;
+                case "rest-static-root":
+                    Options.rest_static_root = fields[2];
+                    break;
+#endif
                 case "spotlight-opacity":
                     Options.spotlight_opacity = int.parse(fields[2]);
                     break;
@@ -334,7 +351,10 @@ namespace pdfpc {
                     Options.transition_fps = int.parse(fields[2]);
                     break;
                 case "windowed-mode":
-                    Options.windowed = fields[2];
+                    // don't override command-line setting
+                    if (Options.windowed == null) {
+                        Options.windowed = fields[2];
+                    }
                     break;
                 default:
                     GLib.printerr("Unknown option %s in pdfpcrc\n", fields[1]);
