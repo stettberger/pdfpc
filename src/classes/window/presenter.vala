@@ -514,7 +514,8 @@ namespace pdfpc.Window {
                 this.spotlight_icon.show();
             } else {
                 this.spotlight_icon.hide();
-
+            }
+            
             if (this.controller.is_marker_active()) {
                 this.marker_icon.show();
             } else {
@@ -627,6 +628,13 @@ namespace pdfpc.Window {
             // The Markdown rendering widget
             this.mdview = new View.MarkdownView();
 
+            // The countdown timer is centered in the 90% bottom part of the screen
+            this.timer = this.controller.getTimer();
+            this.timer.name = "timer";
+            this.timer.get_style_context().add_class("bottomText");
+            this.timer.set_justify(Gtk.Justification.CENTER);
+
+            
             // The full notes stack
             this.notes_stack = new Gtk.Stack();
             this.notes_stack.add_named(notes_sw, "editor");
@@ -644,12 +652,7 @@ namespace pdfpc.Window {
                 this.set_font_size(this.metadata.font_size);
             }
 
-            // The countdown timer is centered in the 90% bottom part of the screen
-            this.timer = this.controller.getTimer();
-            this.timer.name = "timer";
-            this.timer.get_style_context().add_class("bottomText");
-            this.timer.set_justify(Gtk.Justification.CENTER);
-
+            
 
             // The slide counter is centered in the 90% bottom part of the screen
             this.slide_progress = new Gtk.Entry();
@@ -756,8 +759,17 @@ namespace pdfpc.Window {
 
             Gtk.Grid full_layout = new Gtk.Grid();
             full_layout.row_homogeneous = true;
-            full_layout.attach(this.slide_stack, 0, 0, 1, this.bottom_frac_inv - 1);
-            full_layout.attach(bottom_row, 0, this.bottom_frac_inv - 1, 1, 1);
+            //full_layout.attach(this.slide_stack, 0, 0, 1, this.bottom_frac_inv - 1);
+            //full_layout.attach(bottom_row, 0, this.bottom_frac_inv - 1, 1, 1);
+
+            // Top-Layout
+            full_layout.attach(this.slide_stack, 0, this.bottom_frac_inv - 1, 1, this.bottom_frac_inv - 1);
+            full_layout.attach(bottom_row, 0, 0, 1, 1);
+            this.timer.valign = Gtk.Align.CENTER;
+            this.slide_progress.valign = Gtk.Align.START;
+            // END-Top-Layout
+
+
 
             Gtk.Overlay full_overlay = new Gtk.Overlay();
             full_overlay.add(full_layout);
@@ -1069,6 +1081,7 @@ namespace pdfpc.Window {
                 this.metadata.prev_in_overlay(current_slide_number);
             this.strict_prev_view.disabled = (prev_slide_number < 0);
             this.strict_prev_view.display(prev_slide_number);
+
 
             if (this.metadata.has_beamer_notes) {
                 this.notes_stack.set_visible_child_name("view");
