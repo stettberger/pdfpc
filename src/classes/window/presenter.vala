@@ -658,12 +658,14 @@ namespace pdfpc.Window {
 #endif
             this.slide_stack.homogeneous = true;
 
+            // The timer is the center widget, so it stays centered but may
+            // grow wider than a third of the window (e.g. with the per-slide
+            // countdown prefix) without inflating the window's minimum width
             var bottom_row = new Gtk.Box(Gtk.Orientation.HORIZONTAL, 0);
-            bottom_row.homogeneous = true;
 
-            bottom_row.pack_start(this.status);
-            bottom_row.pack_start(this.timer_label);
-            bottom_row.pack_start(this.slide_progress);
+            bottom_row.pack_start(this.status, false, false);
+            bottom_row.set_center_widget(this.timer_label);
+            bottom_row.pack_end(this.slide_progress, false, false);
             bottom_row.size_allocate.connect(this.on_bottom_resize);
 
             this.full_layout = create_paned(Gtk.Orientation.VERTICAL);
