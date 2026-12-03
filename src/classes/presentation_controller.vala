@@ -369,6 +369,7 @@ namespace pdfpc {
             string label) {
             int duration = this.timer.duration;
             this.progress_status = ProgressStatus.Normal;
+            var prefix = "";
 
             if (state == Timer.State.PreTalk) {
                 this.progress_status = ProgressStatus.PreTalk;
@@ -399,6 +400,15 @@ namespace pdfpc {
                         this.progress_status = ProgressStatus.LastMinutes;
                     }
                 }
+
+                // How long do we have in this slide
+                double per_slide = (double)duration/(this.metadata.get_end_user_slide()+1);
+                int expected_slide_time = (int) (per_slide * (this.current_user_slide_number + 1));
+                int delta = expected_slide_time - talk_time;
+                int delta_abs = delta < 0 ? -1 * delta : delta;
+                int minutes = delta_abs / 60;
+                int seconds = delta_abs % 60;
+                prefix = "[%s%.2u:%.2u] ".printf(delta < 0 ? "-" : "", minutes, seconds);
             }
 
             string sym;
@@ -414,7 +424,7 @@ namespace pdfpc {
                 break;
             }
 
-            this.timer_change(label + sym);
+            this.timer_change(prefix + label + sym);
         }
 
         /**
@@ -1834,6 +1844,7 @@ namespace pdfpc {
          * Notify the controllables that they have to update the view
          */
         protected void controllables_update() {
+            this.timer.update();
             this.update_request();
         }
 

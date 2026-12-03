@@ -317,7 +317,7 @@ namespace pdfpc {
         /**
          * Update and format time label
          */
-        protected void update() {
+        public void update() {
             // NB: running_time is negative if the talk begins in future
             switch (this.state) {
             case State.PreTalk:
